@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Table Tennis Scorer</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #020617;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 14px;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .team {
+      flex: 1;
+      background: #020617;
+      padding: 20px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .team:active {
+      transform: scale(0.97);
+      background: #1e40af;
+    }
+    .name {
+      font-size: 16px;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+    .score {
+      font-size: 72px;
+      font-weight: bold;
+    }
+    .hint {
+      font-size: 12px;
+      opacity: 0.6;
+      margin-top: 6px;
+    }
+    .winner {
+      margin-top: 14px;
+      font-size: 18px;
+      color: #facc15;
+    }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      border: none;
+      background: #ef4444;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #22c55e;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🏓 Table Tennis Scorer</h1>
+
+<div class="container">
+
+  <!-- Match Settings -->
+  <select id="matchType" onchange="resetMatch()">
+    <option value="singles">Singles</option>
+    <option value="doubles">Doubles</option>
+  </select>
+
+  <select id="gamePoints" onchange="resetMatch()">
+    <option value="11">11-Point Game</option>
+    <option value="21">21-Point Game</option>
+  </select>
+
+  <input id="team1Input" placeholder="Player / Team 1 Name">
+  <input id="team2Input" placeholder="Player / Team 2 Name">
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div class="team" onclick="addPoint(1)">
+      <div class="name" id="team1Name">Team 1</div>
+      <div class="score" id="score1">0</div>
+      <div class="hint">Tap anywhere</div>
+    </div>
+
+    <div class="team" onclick="addPoint(2)">
+      <div class="name" id="team2Name">Team 2</div>
+      <div class="score" id="score2">0</div>
+      <div class="hint">Tap anywhere</div>
+    </div>
+  </div>
+
+  <div class="winner" id="winner"></div>
+
+  <!-- Controls -->
+  <button onclick="undoPoint()">Undo Last Point</button>
+  <button class="secondary" onclick="resetMatch()">Reset Match</button>
+
+</div>
+
+<script>
+  let score1 = 0;
+  let score2 = 0;
+  let history = [];
+
+  function winScore() {
+    return parseInt(document.getElementById("gamePoints").value);
+  }
+
+  function addPoint(team) {
+    if (document.getElementById("winner").innerText) return;
+
+    history.push({ s1: score1, s2: score2 });
+
+    if (team === 1) score1++;
+    else score2++;
+
+    updateUI();
+    checkWinner();
+  }
+
+  function undoPoint() {
+    if (history.length === 0) return;
+
+    const last = history.pop();
+    score1 = last.s1;
+    score2 = last.s2;
+
+    document.getElementById("winner").innerText = "";
+    updateUI();
+  }
+
+  function checkWinner() {
+    const target = winScore();
+
+    if (
+      (score1 >= target || score2 >= target) &&
+      Math.abs(score1 - score2) >= 2
+    ) {
+      const winner =
+        score1 > score2
+          ? document.getElementById("team1Name").innerText
+          : document.getElementById("team2Name").innerText;
+
+      document.getElementById("winner").innerText =
+        "🏆 Winner: " + winner;
+    }
+  }
+
+  function updateUI() {
+    document.getElementById("score1").innerText = score1;
+    document.getElementById("score2").innerText = score2;
+
+    document.getElementById("team1Name").innerText =
+      document.getElementById("team1Input").value || "Team 1";
+    document.getElementById("team2Name").innerText =
+      document.getElementById("team2Input").value || "Team 2";
+  }
+
+  function resetMatch() {
+    score1 = 0;
+    score2 = 0;
+    history = [];
+    document.getElementById("winner").innerText = "";
+    updateUI();
+  }
+</script>
+
+</body>
+</html>
